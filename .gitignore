@@ -1,0 +1,10 @@
+/jaka/
+/venv/
+/env/
+.env
+.env.*
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.db.sqlite3

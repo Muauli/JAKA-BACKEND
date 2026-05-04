@@ -1,0 +1,66 @@
+name: 🚀 CI/CD Development
+
+on:
+  push:
+    branches:
+      - DEV
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: Development
+
+    steps:
+      - name: 📦 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🔐 Docker Login
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      - name: 🛠 Build Docker Image
+        run: docker build -t nevmock/jaka-api-dev:latest .
+
+      - name: 📤 Push Docker Image
+        run: docker push nevmock/jaka-api-dev:latest
+
+      - name: 🚢 Deploy to VPS Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            echo "🔁 Pulling latest Docker image..."
+            docker pull nevmock/jaka-api-dev:latest
+
+            echo "🛑 Stopping and removing old container (if exists)..."
+            docker stop jaka-api-dev || true
+            docker rm jaka-api-dev || true
+
+            echo "🚀 Running new container..."
+            docker run -d \
+              --name jaka-api-dev \
+              --restart unless-stopped \
+              --network dev-postgresql-network \
+              -e DATABASE_ENGINE="${{ secrets.DATABASE_ENGINE }}" \
+              -e DATABASE_NAME="${{ secrets.DATABASE_NAME }}" \
+              -e DATABASE_USER="${{ secrets.DATABASE_USER }}" \
+              -e DATABASE_PASSWORD="${{ secrets.DATABASE_PASSWORD }}" \
+              -e DATABASE_HOST="${{ secrets.DATABASE_HOST }}" \
+              -e DATABASE_PORT="${{ secrets.DATABASE_PORT }}" \
+              -e MONGO_URL="${{ secrets.MONGO_URL }}" \
+              -e JWT_SECRET_KEY="${{ secrets.JWT_SECRET_KEY }}" \
+              -e DJANGO_SUPERUSER_PASSWORD="${{ secrets.DJANGO_SUPERUSER_PASSWORD }}" \
+              -p "${{ secrets.PORT }}":8000 \
+              nevmock/jaka-api-dev:latest
+
+            echo "⏳ Waiting for container to be ready..."
+            sleep 10
+
+            echo "🧑‍💻 Running migrations..."
+            docker exec jaka-api-dev python manage.py migrate
+
+            echo "✅ Deployment complete!"
+
+            echo "🧹 Cleaning up unused Docker resources..."
+            docker system prune -f

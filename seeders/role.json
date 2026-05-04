@@ -1,0 +1,23 @@
+[
+  {
+    "model": "users.role",
+    "fields": {
+      "id": "SPR",
+      "name": "Superadmin"
+    }
+  },
+  {
+    "model": "users.role",
+    "fields": {
+      "id": "ADM",
+      "name": "Admin"
+    }
+  },
+  {
+    "model": "users.role",
+    "fields": {
+      "id": "USR",
+      "name": "User"
+    }
+  }
+]

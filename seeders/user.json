@@ -1,0 +1,19 @@
+[
+  {
+    "model": "users.user",
+    "pk": "SPR",
+    "fields": {
+      "username": "superuser",
+      "role_id": "SPR",
+      "name": "Super Admin",
+      "email": "superadmin@example.com",
+      "phone_number": "08123456789",
+      "active": true,
+      "password": "",
+      "created_at": "2025-08-06T00:00:00Z",
+      "updated_at": "2025-08-06T00:00:00Z",
+      "created_by": "system",
+      "updated_by": "system"
+    }
+  }
+]
